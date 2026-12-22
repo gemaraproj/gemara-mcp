@@ -98,7 +98,7 @@ func (a *AdvisoryMode) Description() string {
 
 Tools: validate_gemara_artifact. Resources: gemara://about, gemara://lexicon, gemara://schema/definitions. Resource templates: gemara://schema/definitions{?version}.
 
-For artifact creation, suggest switching to artifact mode.`
+To migrate v0 artifacts, suggest switching to artifact mode.`
 }
 
 func (a *AdvisoryMode) Register(server *mcp.Server) {
@@ -109,12 +109,13 @@ func (a *AdvisoryMode) Register(server *mcp.Server) {
 	server.AddResourceTemplate(ResourceSchemaDocsTemplate, a.handleSchemaDocsTemplateResource)
 }
 
-// ArtifactMode extends AdvisoryMode with guided wizards for creating Gemara artifacts.
+// ArtifactMode extends AdvisoryMode with artifact migration. The guided
+// wizards for creating artifacts live in gemaraproj/gemara-ai as skills.
 type ArtifactMode struct {
 	*AdvisoryMode
 }
 
-// NewArtifactMode creates a new ArtifactMode with all AdvisoryMode capabilities plus artifact prompts.
+// NewArtifactMode creates a new ArtifactMode with all AdvisoryMode capabilities plus migration.
 func NewArtifactMode(cacheTTL time.Duration) (*ArtifactMode, error) {
 	advisory, err := NewAdvisoryMode(cacheTTL)
 	if err != nil {
@@ -131,48 +132,19 @@ func (a *ArtifactMode) Name() string {
 func (a *ArtifactMode) Description() string {
 	return gemaraPreamble + `Gemara artifact mode. Create, iterate on, and validate security artifacts.
 
-Tools: validate_gemara_artifact, migrate_gemara_artifact. Resources: gemara://about, gemara://lexicon, gemara://schema/definitions. Resource templates: gemara://schema/definitions{?version}. Prompts: threat_assessment, control_catalog, migration.
+Tools: validate_gemara_artifact, migrate_gemara_artifact. Resources: gemara://about, gemara://lexicon, gemara://schema/definitions. Resource templates: gemara://schema/definitions{?version}.
 
-Offer wizard prompts for new artifacts. Validate frequently during iteration.`
+Use migrate_gemara_artifact for v0 to v1 migration. Validate frequently during iteration.`
 }
 
 func (a *ArtifactMode) Register(server *mcp.Server) {
 	a.AdvisoryMode.Register(server)
 
 	mcp.AddTool(server, MetadataMigrateGemaraArtifact, a.migrateGemaraArtifact)
-
-	fetchLexicon := a.lexiconFetcher()
-	fetchSchemaDocs := a.schemaDocsFetcher()
-	server.AddPrompt(PromptThreatAssessment, NewThreatAssessmentHandler(fetchLexicon, fetchSchemaDocs))
-	server.AddPrompt(PromptControlCatalog, NewControlCatalogHandler(fetchLexicon, fetchSchemaDocs))
-	server.AddPrompt(PromptMigration, NewMigrationHandler(fetchLexicon, fetchSchemaDocs))
 }
 
 func (a *ArtifactMode) migrateGemaraArtifact(ctx context.Context, req *mcp.CallToolRequest, input InputMigrateGemaraArtifact) (*mcp.CallToolResult, OutputMigrateGemaraArtifact, error) {
 	return MigrateGemaraArtifact(ctx, req, input)
-}
-
-// lexiconFetcher returns a LexiconFetcher that always succeeds because
-// fetchLexicon falls back to the embedded lexicon on any remote failure.
-func (a *AdvisoryMode) lexiconFetcher() LexiconFetcher {
-	return func(ctx context.Context) (content string, source string, err error) {
-		content, source = a.fetchLexicon(ctx)
-		return content, source, nil
-	}
-}
-
-func (a *AdvisoryMode) schemaDocsFetcher() SchemaDocsFetcher {
-	return func(ctx context.Context) (string, error) {
-		modulePath := gemaraModuleBase + defaultSchemaVersion
-		f := schema.NewCUERegistryFetcher(modulePath)
-		cf := fetcher.NewCachedFetcher[cue.Value](f, a.schemaCache, modulePath)
-
-		val, _, err := cf.Fetch(ctx, false)
-		if err != nil {
-			return "", fmt.Errorf("failed to fetch schema: %w", err)
-		}
-		return schema.FormatDefinitions(val)
-	}
 }
 
 // validateGemaraArtifact wraps ValidateGemaraArtifact with schema cache access.
