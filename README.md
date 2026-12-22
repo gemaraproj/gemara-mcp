@@ -57,14 +57,14 @@ The server operates in one of two modes, selected with the `--mode` flag (defaul
 | Mode | Purpose |
 |:---|:---|
 | `advisory` | Read-only analysis and validation of existing artifacts |
-| `artifact` | All advisory capabilities plus guided artifact creation wizards |
+| `artifact` | All advisory capabilities plus artifact migration |
 
 ```bash
 gemara-mcp serve --mode advisory
 gemara-mcp serve --mode artifact
 ```
 
-## Available Tools, Resources, and Prompts
+## Available Tools and Resources
 
 ### Tools
 
@@ -82,13 +82,9 @@ gemara-mcp serve --mode artifact
 | `gemara://schema/definitions` | CUE schema definitions for all Gemara artifact types (latest version) |
 | `gemara://schema/definitions{?version}` | CUE schema definitions for a specific Gemara module version |
 
-### Prompts (artifact mode only)
+### Guided wizards
 
-| Prompt | Description |
-|:---|:---|
-| `threat_assessment` | Interactive wizard for creating a Gemara-compatible Threat Catalog |
-| `control_catalog` | Interactive wizard for creating a Gemara-compatible Control Catalog |
-| `migration` | Interactive wizard that guides you through migrating Gemara artifacts from v0 to v1 schema |
+The threat catalog, control catalog and migration wizards are part of the `gemara-artifact-authoring` skill in [gemara-ai](https://github.com/gemaraproj/gemara-ai), which bundles this server. They use the tools and resources above.
 
 
 ## Verifying Artifacts
