@@ -44,7 +44,7 @@ docker build --build-arg VERSION=$(git describe --tags --always) --build-arg BUI
 | Package | Role |
 |:---|:---|
 | `cli` | Parses flags, creates the server mode, starts the MCP server |
-| `server` | Defines MCP primitives (tools, resources, prompts) and operational modes |
+| `server` | Defines MCP primitives (tools and resources) and operational modes |
 | `server/fetcher` | Generic caching layer for remote data (HTTP, CUE registry) |
 | `server/schema` | CUE schema loading, formatting, and validation |
 

@@ -8,8 +8,7 @@ metadata:
   description: >-
     The Gemara MCP Server exposes tools to help with Gemara artifact authoring.
     It provides read-only access to lexicon terms and schema documentation,
-    YAML artifact validation against CUE schemas, and guided wizard prompts
-    for creating Threat Catalogs and Control Catalogs (Layer 2).
+    and YAML artifact validation against CUE schemas.
   author:
     id: gemara
     name: Gemara Authors
@@ -41,7 +40,7 @@ metadata:
 groups:
   - id: resilience
     title: Resilience
-    description: Controls that reduce risk of service unavailability, resource exhaustion, or degraded behavior (lexicon, validation, schema, prompts).
+    description: Controls that reduce risk of service unavailability, resource exhaustion, or degraded behavior (lexicon, validation, schema).
   - id: access-controls
     title: Access controls
     description: Controls that limit or validate who or what can invoke MCP tools and what inputs are accepted, reducing prompt injection and misuse.
@@ -97,8 +96,6 @@ controls:
             remarks: Lexicon unavailable or degraded
           - reference-id: GEMARAPROJ.GEMARA.MCP.THR04
             remarks: Schema source unavailable
-          - reference-id: GEMARAPROJ.GEMARA.MCP.THR09
-            remarks: Guided prompts unavailable or degraded
     guidelines:
       - reference-id: NIST-800-53
         entries:
@@ -240,7 +237,7 @@ controls:
     title: Prompt injection resistance
     objective: Reduce the risk that user or third-party content in prompts or artifact drafts causes the LLM to ignore wizard instructions, produce invalid or malicious artifacts, or leak sensitive data by using injection-resistant prompt design and clear separation of instructions from user input.
     group: data-integrity
-    state: Active
+    state: Retired
     threats:
       - reference-id: GEMARAPROJ.GEMARA.MCP
         entries:
@@ -257,7 +254,7 @@ controls:
         applicability:
           - stdio
           - streamable-http
-        state: Active
+        state: Retired
   - id: GEMARAPROJ.GEMARA.MCP.C09
     title: Upstream resource integrity verification
     objective: Reduce the risk of supply chain compromise by verifying the integrity of externally fetched resources (lexicon, schema) against known-good checksums or signatures before use or caching.
