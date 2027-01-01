@@ -30,12 +30,6 @@ var advisoryResourceTemplateURIs = []string{
 	SchemaDocsResourceURITemplate,
 }
 
-var artifactPromptNames = []string{
-	"threat_assessment",
-	"control_catalog",
-	"migration",
-}
-
 func connectSession(t *testing.T, server *mcp.Server) *mcp.ClientSession {
 	t.Helper()
 
@@ -132,12 +126,10 @@ func TestAdvisoryModeRegistersToolsAndResources(t *testing.T) {
 		assert.NotContains(t, tools, name, "advisory mode must not register artifact-only tools")
 	}
 
-	for _, name := range artifactPromptNames {
-		assert.NotContains(t, prompts, name, "advisory mode must not register artifact prompts")
-	}
+	assert.Empty(t, prompts, "advisory mode must not register prompts")
 }
 
-func TestArtifactModeRegistersToolsResourcesAndPrompts(t *testing.T) {
+func TestArtifactModeRegistersToolsAndResources(t *testing.T) {
 	mode, err := NewArtifactMode(1 * time.Hour)
 	require.NoError(t, err)
 	server := mcp.NewServer(
@@ -168,9 +160,7 @@ func TestArtifactModeRegistersToolsResourcesAndPrompts(t *testing.T) {
 		assert.Contains(t, templates, uri, "artifact mode must include all advisory resource templates")
 	}
 
-	for _, name := range artifactPromptNames {
-		assert.Contains(t, prompts, name, "artifact mode must register artifact prompts")
-	}
+	assert.Empty(t, prompts, "the wizard prompts moved to gemaraproj/gemara-ai as skills")
 }
 
 func TestAdvisoryModeMetadata(t *testing.T) {

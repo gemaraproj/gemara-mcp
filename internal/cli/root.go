@@ -72,7 +72,7 @@ func serveCmd() *cobra.Command {
 		},
 	}
 
-	cmd.Flags().StringVar(&modeName, "mode", "artifact", "server mode: advisory (consumer, read-only evaluation) or artifact (producer, guided artifact creation)")
+	cmd.Flags().StringVar(&modeName, "mode", "artifact", "server mode: advisory (consumer, read-only evaluation) or artifact (producer, adds artifact migration)")
 
 	return cmd
 }
